@@ -77,12 +77,12 @@
   }
   .mcard.up{background:#eaf7ff}
   .mcard.done{background:#c9f5d4;border-color:#2fb35a;color:#12466b}
-  .mcard.num{background:#eaf7ff;color:#12466b;font-weight:700;font-size:3rem}
+  .mcard.num{background:#eaf7ff;color:#12466b;font-weight:700;font-size:2.6rem}
   .mcard.num.done{background:#c9f5d4}
   .mcard.shake{animation:shake .3s}
-  .slots{display:flex;justify-content:center;gap:8px;margin:6px 0 14px;flex-wrap:wrap}
+  .slots{display:flex;justify-content:center;gap:6px;margin:6px 0 14px;flex-wrap:wrap}
   .slot{
-    width:52px;height:64px;border-bottom:5px solid #1e90d6;font-size:2.6rem;font-weight:700;color:#1e90d6;
+    width:44px;height:60px;border-bottom:5px solid #1e90d6;font-size:2.3rem;font-weight:700;color:#1e90d6;
     display:flex;align-items:center;justify-content:center;
   }
   .letters{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
@@ -130,7 +130,7 @@
   </section>
 
   <section class="screen" id="s-order">
-    <div class="step">🔢 Tap 1 2 3 4 5 6</div>
+    <div class="step">🔢 Tap 1 2 3 4 5 6 7 8 9</div>
     <div class="mem three" id="ordGrid"></div>
     <div class="cheer" id="ordCheer"></div>
     <button class="btn none" id="ordNext">➡</button>
@@ -192,7 +192,7 @@
   }
   function numberOptions(n,min,max){
     var nums=[n];
-    while(nums.length<4){var x=rnd(min,max);if(nums.indexOf(x)===-1){nums.push(x);}}
+    while(nums.length<4){var x=n+rnd(-3,3);if(x>=min&&x<=max&&nums.indexOf(x)===-1){nums.push(x);}}
     var o=shuffle(nums);
     return {o:o,a:o.indexOf(n)};
   }
@@ -230,7 +230,7 @@
   function makeCount(){
     var rounds=[];
     for(var i=0;i<4;i++){
-      var n=rnd(2,9), opt=numberOptions(n,1,10);
+      var n=rnd(5,12), opt=numberOptions(n,1,15);
       rounds.push({pic:rep('🌰',n), cls:'pile', q:"How many?", word:true, o:opt.o, a:opt.a});
     }
     return rounds;
@@ -238,7 +238,7 @@
   function makeSum(){
     var rounds=[];
     for(var i=0;i<4;i++){
-      var a=rnd(1,5), b=rnd(1,5), opt=numberOptions(a+b,2,10);
+      var a=rnd(2,8), b=rnd(2,8), opt=numberOptions(a+b,2,18);
       rounds.push({pic:rep('🌰',a)+' + '+rep('🌰',b), cls:'pile', q:"How many in all?", word:true, o:opt.o, a:opt.a});
     }
     return rounds;
@@ -246,9 +246,9 @@
   function makeOdd(){
     var pool=["🦣","🦥","🐯","🐿️","🧊","🌰"], rounds=[];
     for(var i=0;i<4;i++){
-      var p=shuffle(pool), common=p[0], odd=p[1], pos=rnd(0,7), cells=[];
-      for(var k=0;k<8;k++){cells.push(k===pos?odd:common);}
-      var pic=cells.slice(0,4).join('')+'\n'+cells.slice(4).join('');
+      var p=shuffle(pool), common=p[0], odd=p[1], pos=rnd(0,11), cells=[];
+      for(var k=0;k<12;k++){cells.push(k===pos?odd:common);}
+      var pic=cells.slice(0,4).join('')+'\n'+cells.slice(4,8).join('')+'\n'+cells.slice(8).join('');
       var o=shuffle([common,odd,p[2],p[3]]);
       rounds.push({pic:pic, cls:'grid', q:"Which is different?", o:o, a:o.indexOf(odd)});
     }
@@ -256,11 +256,13 @@
   }
   function makePattern(){
     var pool=["🦣","🦥","🐯","🐿️","🧊","🌰"], rounds=[];
-    var kinds=shuffle(['ab','aab','abc','ab']);
+    var kinds=shuffle(['aab','abc','abb','abcc']);
     kinds.forEach(function(kind){
       var p=shuffle(pool), A=p[0], B=p[1], C=p[2], seq, answer;
       if(kind==='ab'){seq=[A,B,A,B,A];answer=B;}
       else if(kind==='aab'){seq=[A,A,B,A,A];answer=B;}
+      else if(kind==='abb'){seq=[A,B,B,A,B];answer=B;}
+      else if(kind==='abcc'){seq=[A,B,C,C,A,B,C];answer=C;}
       else{seq=[A,B,C,A,B];answer=C;}
       var o=shuffle([answer].concat(pickOthers(pool,[answer],3)));
       rounds.push({pic:seq.join(' ')+' ❓', cls:'grid', q:"What comes next?", o:o, a:o.indexOf(answer)});
@@ -324,7 +326,7 @@
     $('memNext').classList.add('none');
     var box=$('memGrid');
     box.innerHTML='';
-    shuffle(["🦣","🦥","🐯","🐿️","🦣","🦥","🐯","🐿️"]).forEach(function(face){
+    shuffle(["🦣","🦥","🐯","🐿️","🧊","🌰","🦣","🦥","🐯","🐿️","🧊","🌰"]).forEach(function(face){
       var b=document.createElement('button');
       b.className='mcard';
       b.textContent='❄️';
@@ -345,7 +347,7 @@
       a.classList.remove('up');b.classList.remove('up');
       a.classList.add('done');b.classList.add('done');
       memPairs++;
-      if(memPairs===4){
+      if(memPairs===6){
         $('memCheer').textContent='🎉 You did it! 🎉';
         $('memNext').classList.remove('none');
       }
@@ -363,7 +365,7 @@
   // ----- spell the word -----
   var spWords=[], spIndex=0, spPos=0;
   function startSpell(){
-    spWords=shuffle(WORDS.filter(function(w){return w[0].length<=5;})).slice(0,3);
+    spWords=shuffle(WORDS.filter(function(w){return w[0].length>=4;})).slice(0,4);
     spIndex=0;
     show('s-spell');
     showSpell();
@@ -421,7 +423,7 @@
     $('ordNext').classList.add('none');
     var box=$('ordGrid');
     box.innerHTML='';
-    shuffle([1,2,3,4,5,6]).forEach(function(n){
+    shuffle([1,2,3,4,5,6,7,8,9]).forEach(function(n){
       var b=document.createElement('button');
       b.className='mcard num';
       b.textContent=n;
@@ -430,7 +432,7 @@
         if(n===ordNext){
           b.classList.add('done');
           ordNext++;
-          if(ordNext>6){
+          if(ordNext>9){
             $('ordCheer').textContent='🎉 Super! 🎉';
             $('ordNext').classList.remove('none');
           }
@@ -451,7 +453,7 @@
     $('dStart').style.display='';
   }
   function spawnItem(){
-    var f=$('dField'), isAcorn=Math.random()<0.6;
+    var f=$('dField'), isAcorn=Math.random()<0.5;
     var b=document.createElement('button');
     b.className='item';
     b.textContent=isAcorn?'🌰':'💧';
@@ -465,7 +467,7 @@
       f.removeChild(b);
     });
     f.appendChild(b);
-    setTimeout(function(){if(b.parentNode){f.removeChild(b);}},1400);
+    setTimeout(function(){if(b.parentNode){f.removeChild(b);}},1100);
   }
   $('dStart').addEventListener('click',function(){
     if(dPlaying){return;}
@@ -473,7 +475,7 @@
     $('dScore').textContent='0';$('dTime').textContent='15';
     $('dStart').style.display='none';
     spawnItem();
-    dSpawn=setInterval(spawnItem,650);
+    dSpawn=setInterval(spawnItem,520);
     dTimer=setInterval(function(){
       dLeft--;
       $('dTime').textContent=dLeft;
@@ -514,7 +516,7 @@
     $('gStart').style.display='none';
     $('acorn').style.display='block';
     moveAcorn();
-    mover=setInterval(moveAcorn,900);
+    mover=setInterval(moveAcorn,700);
     timer=setInterval(function(){
       left--;
       $('gTime').textContent=left;
