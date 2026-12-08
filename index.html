@@ -138,14 +138,14 @@
 
   <section class="screen" id="s-drops">
     <h1>🌰 yes! 💧 no!</h1>
-    <div class="hud"><span>🎯 <span id="dScore">0</span></span><span>⏰ <span id="dTime">15</span></span></div>
+    <div class="hud"><span>🎯 <span id="dScore">0</span></span><span>⏰ <span id="dTime">40</span></span></div>
     <div class="field" id="dField"></div>
     <button class="btn green" id="dStart">▶ Start</button>
   </section>
 
   <section class="screen" id="s-game">
     <h1>🌰 Tap it!</h1>
-    <div class="hud"><span>🌰 <span id="gScore">0</span></span><span>⏰ <span id="gTime">20</span></span></div>
+    <div class="hud"><span>🌰 <span id="gScore">0</span></span><span>⏰ <span id="gTime">40</span></span></div>
     <div class="field" id="field"><button id="acorn" aria-label="acorn">🌰</button></div>
     <button class="btn green" id="gStart">▶ Start</button>
   </section>
@@ -203,19 +203,26 @@
   // a round: {pic, cls, q, word, o:[...], a:index of right option}
   // ----- round makers -----
   function makeQuiz(){
-    var all=[
-      {pic:"🦣", q:"Who is this?", word:true, o:["Manny","Sid","Diego","Scrat"], a:0},
+    var hard=[
+      {pic:"👬", q:"Who are Crash and Eddie?", word:true, o:["Possums","Mammoths","Tigers","Sloths"], a:0},
+      {pic:"🦣💕", q:"Who is Manny's mammoth friend?", word:true, o:["Ellie","Sid","Scrat","Diego"], a:0},
+      {pic:"🦣", q:"Ellie thinks she is a...", word:true, o:["Possum","Bird","Bear","Fish"], a:0},
+      {pic:"🐯", q:"What kind of tiger is Diego?", word:true, o:["Sabertooth","Striped","Baby","Snow"], a:0},
+      {pic:"🏃🌊", q:"Why do they run?", word:true, o:["A flood","Hunger","Snow","Night"], a:0},
+      {pic:"⛵", q:"What do they run to find?", word:true, o:["A boat","A cave","A river","A hill"], a:0},
+      {pic:"🐿️", q:"What does Scrat want?", word:true, o:["An acorn","A fish","A boat","A hat"], a:0},
+      {pic:"🐿️", q:"Scrat is a...", word:true, o:["Squirrel","Tiger","Mammoth","Sloth"], a:0}
+    ];
+    var easy=[
       {pic:"🌰", q:"Who loves acorns?", o:["🦥","🐿️","🐯","🦣"], a:1},
       {pic:"🦥", q:"Find Sid!", o:["🦣","🐯","🦥","🐿️"], a:2},
       {pic:"🌊", q:"Who is scared of water?", o:["🐯","🦣","🦥","🐿️"], a:0},
       {pic:"🧊💧", q:"The ice melts! What comes?", o:["☃️","🌊","🌋","🌈"], a:1},
-      {pic:"🏃🦣🦥🐯", q:"How do they escape?", o:["🚀","🚗","⛵","✈️"], a:2},
       {pic:"👃", q:"Who has a long trunk?", o:["🐿️","🦣","🐯","🦥"], a:1},
-      {pic:"😺", q:"Who is a big cat?", o:["🦥","🦣","🐿️","🐯"], a:3},
-      {pic:"🐌", q:"Who is very slow?", o:["🦥","🐯","🐿️","🦣"], a:0},
-      {pic:"🌳", q:"Who has a fluffy tail?", o:["🦣","🐯","🦥","🐿️"], a:3}
+      {pic:"🐌", q:"Who is very slow?", o:["🦥","🐯","🐿️","🦣"], a:0}
     ];
-    return shuffle(all).slice(0,8).map(function(r){
+    var all=shuffle(hard).slice(0,7).concat(shuffle(easy).slice(0,3));
+    return shuffle(all).map(function(r){
       var correct=r.o[r.a], o=shuffle(r.o);
       return {pic:r.pic,q:r.q,word:r.word,o:o,a:o.indexOf(correct)};
     });
@@ -236,11 +243,15 @@
     return rounds;
   }
   function makeSum(){
-    var rounds=[];
-    for(var i=0;i<4;i++){
-      var a=rnd(2,8), b=rnd(2,8), opt=numberOptions(a+b,2,18);
-      rounds.push({pic:rep('🌰',a)+' + '+rep('🌰',b), cls:'pile', q:"How many in all?", word:true, o:opt.o, a:opt.a});
-    }
+    var kinds=shuffle(['+','+','\u2212','\u2212','\u00d7','\u00d7']), rounds=[];
+    kinds.forEach(function(k){
+      var a,b,ans;
+      if(k==='+'){a=rnd(6,14);b=rnd(3,9);ans=a+b;}
+      else if(k==='\u2212'){a=rnd(11,20);b=rnd(3,9);ans=a-b;}
+      else{a=rnd(2,6);b=rnd(2,6);ans=a*b;}
+      var opt=numberOptions(ans,0,40);
+      rounds.push({pic:a+' '+k+' '+b, cls:'wordpic', q:"What is the answer?", word:true, o:opt.o, a:opt.a});
+    });
     return rounds;
   }
   function makeOdd(){
@@ -256,18 +267,27 @@
   }
   function makePattern(){
     var pool=["🦣","🦥","🐯","🐿️","🧊","🌰"], rounds=[];
-    var kinds=shuffle(['aab','abc','abb','abcc']);
-    kinds.forEach(function(kind){
-      var p=shuffle(pool), A=p[0], B=p[1], C=p[2], seq, answer;
-      if(kind==='ab'){seq=[A,B,A,B,A];answer=B;}
-      else if(kind==='aab'){seq=[A,A,B,A,A];answer=B;}
-      else if(kind==='abb'){seq=[A,B,B,A,B];answer=B;}
+    shuffle(['abcd','aabb','abcc','abb']).slice(0,3).forEach(function(kind){
+      var p=shuffle(pool), A=p[0], B=p[1], C=p[2], D=p[3], seq, answer;
+      if(kind==='abcd'){seq=[A,B,C,D,A,B,C];answer=D;}
+      else if(kind==='aabb'){seq=[A,A,B,B,A,A,B];answer=B;}
       else if(kind==='abcc'){seq=[A,B,C,C,A,B,C];answer=C;}
-      else{seq=[A,B,C,A,B];answer=C;}
+      else{seq=[A,B,B,A,B,B,A];answer=B;}
       var o=shuffle([answer].concat(pickOthers(pool,[answer],3)));
       rounds.push({pic:seq.join(' ')+' ❓', cls:'grid', q:"What comes next?", o:o, a:o.indexOf(answer)});
     });
-    return rounds;
+    var steps=shuffle([2,3,4,5]).slice(0,2);
+    steps.forEach(function(d){
+      var st=rnd(1,5), seq=[], k;
+      for(k=0;k<5;k++){seq.push(st+d*k);}
+      var ans=st+d*5, opt=numberOptions(ans,0,60);
+      rounds.push({pic:seq.join(', ')+', ?', cls:'grid', q:"What number comes next?", word:true, o:opt.o, a:opt.a});
+    });
+    var dd=rnd(2,4), st2=rnd(25,40), seq2=[];
+    for(var m=0;m<5;m++){seq2.push(st2-dd*m);}
+    var ans2=st2-dd*5, opt2=numberOptions(ans2,0,60);
+    rounds.push({pic:seq2.join(', ')+', ?', cls:'grid', q:"What number comes next?", word:true, o:opt2.o, a:opt2.a});
+    return shuffle(rounds);
   }
 
   // ----- generic choice engine -----
@@ -444,11 +464,11 @@
   $('ordNext').addEventListener('click',function(){next();});
 
   // ----- acorns yes, water no -----
-  var dPlaying=false, dTimer=null, dSpawn=null, dLeft=15;
+  var dPlaying=false, dTimer=null, dSpawn=null, dLeft=40;
   function prepDrops(){
     show('s-drops');
-    dScore=0;dLeft=15;dPlaying=false;
-    $('dScore').textContent='0';$('dTime').textContent='15';
+    dScore=0;dLeft=40;dPlaying=false;
+    $('dScore').textContent='0';$('dTime').textContent='40';
     $('dField').innerHTML='';
     $('dStart').style.display='';
   }
@@ -471,8 +491,8 @@
   }
   $('dStart').addEventListener('click',function(){
     if(dPlaying){return;}
-    dPlaying=true;dScore=0;dLeft=15;
-    $('dScore').textContent='0';$('dTime').textContent='15';
+    dPlaying=true;dScore=0;dLeft=40;
+    $('dScore').textContent='0';$('dTime').textContent='40';
     $('dStart').style.display='none';
     spawnItem();
     dSpawn=setInterval(spawnItem,520);
@@ -489,11 +509,11 @@
   });
 
   // ----- acorn game -----
-  var timer=null, mover=null, left=20, playing=false;
+  var timer=null, mover=null, left=40, playing=false;
   function prepGame(){
     show('s-game');
-    gScore=0;left=20;playing=false;
-    $('gScore').textContent='0';$('gTime').textContent='20';
+    gScore=0;left=40;playing=false;
+    $('gScore').textContent='0';$('gTime').textContent='40';
     $('acorn').style.display='none';
     $('gStart').style.display='';
   }
@@ -511,8 +531,8 @@
   }
   $('gStart').addEventListener('click',function(){
     if(playing){return;}
-    playing=true;gScore=0;left=20;
-    $('gScore').textContent='0';$('gTime').textContent='20';
+    playing=true;gScore=0;left=40;
+    $('gScore').textContent='0';$('gTime').textContent='40';
     $('gStart').style.display='none';
     $('acorn').style.display='block';
     moveAcorn();
