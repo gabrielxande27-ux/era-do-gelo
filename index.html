@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Ice Age 2 Fun Quiz</title>
-<meta name="description" content="Picture quiz, words, memory, numbers and acorn games about Ice Age 2: The Meltdown" />
+<meta name="description" content="Picture quiz, words, patterns, memory, numbers and acorn games about Ice Age 2: The Meltdown" />
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   body{
@@ -26,7 +26,7 @@
   .huge{font-size:6rem;line-height:1.1;margin:4px 0 8px;animation:bounce 1.6s ease-in-out infinite}
   .huge.pile{font-size:2.2rem;line-height:1.25;animation:none;min-height:130px;word-break:break-all;margin:4px 0 8px}
   .huge.wordpic{font-size:3.4rem;font-weight:700;letter-spacing:3px;color:#1e90d6;animation:none;min-height:130px;display:flex;align-items:center;justify-content:center}
-  .huge.grid{font-size:2.4rem;line-height:1.35;white-space:pre-line;animation:none;margin:4px 0 8px}
+  .huge.grid{font-size:2.4rem;line-height:1.35;white-space:pre-line;animation:none;margin:4px 0 8px;min-height:100px}
   .crew{font-size:3rem;letter-spacing:4px;margin:6px 0 18px}
   .crew span{display:inline-block;animation:bounce 1.6s ease-in-out infinite}
   .crew span:nth-child(2){animation-delay:.2s}
@@ -57,14 +57,15 @@
   .cheer{min-height:3rem;font-size:2rem;font-weight:700;margin-bottom:8px}
   .none{display:none}
   .step{font-size:1.6rem;margin-bottom:4px}
-  #field{
+  .field{
     position:relative;height:280px;border-radius:20px;overflow:hidden;margin:10px 0;
     background:linear-gradient(180deg,#d9f2ff,#a9defa);border:4px solid #8fd3f4;touch-action:manipulation;
   }
-  #acorn{
+  #acorn,.item{
     position:absolute;font-size:3rem;line-height:1;border:none;background:none;cursor:pointer;
-    transition:left .15s,top .15s;
   }
+  #acorn{transition:left .15s,top .15s}
+  .item{animation:pop .2s ease-out}
   .hud{display:flex;justify-content:space-between;font-weight:700;font-size:1.8rem}
   .stars{font-size:2rem;margin:6px 0 12px}
   .score{font-size:1.7rem;font-weight:700;margin-bottom:8px}
@@ -79,6 +80,18 @@
   .mcard.num{background:#eaf7ff;color:#12466b;font-weight:700;font-size:3rem}
   .mcard.num.done{background:#c9f5d4}
   .mcard.shake{animation:shake .3s}
+  .slots{display:flex;justify-content:center;gap:8px;margin:6px 0 14px;flex-wrap:wrap}
+  .slot{
+    width:52px;height:64px;border-bottom:5px solid #1e90d6;font-size:2.6rem;font-weight:700;color:#1e90d6;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .letters{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .letter{
+    width:62px;height:62px;border-radius:16px;border:4px solid #8fd3f4;background:#eaf7ff;color:#12466b;
+    font-family:inherit;font-size:2rem;font-weight:700;cursor:pointer;
+  }
+  .letter.used{background:#c9f5d4;border-color:#2fb35a;opacity:.45}
+  .letter.shake{animation:shake .3s}
 </style>
 </head>
 <body>
@@ -107,6 +120,15 @@
     <button class="btn none" id="memNext">➡</button>
   </section>
 
+  <section class="screen" id="s-spell">
+    <div class="dots" id="spDots"></div>
+    <div class="huge" id="spPic"></div>
+    <div class="slots" id="spSlots"></div>
+    <div class="letters" id="spLetters"></div>
+    <div class="cheer" id="spCheer"></div>
+    <button class="btn none" id="spNext">➡</button>
+  </section>
+
   <section class="screen" id="s-order">
     <div class="step">🔢 Tap 1 2 3 4 5 6</div>
     <div class="mem three" id="ordGrid"></div>
@@ -114,10 +136,17 @@
     <button class="btn none" id="ordNext">➡</button>
   </section>
 
+  <section class="screen" id="s-drops">
+    <h1>🌰 yes! 💧 no!</h1>
+    <div class="hud"><span>🎯 <span id="dScore">0</span></span><span>⏰ <span id="dTime">15</span></span></div>
+    <div class="field" id="dField"></div>
+    <button class="btn green" id="dStart">▶ Start</button>
+  </section>
+
   <section class="screen" id="s-game">
     <h1>🌰 Tap it!</h1>
     <div class="hud"><span>🌰 <span id="gScore">0</span></span><span>⏰ <span id="gTime">20</span></span></div>
-    <div id="field"><button id="acorn" aria-label="acorn">🌰</button></div>
+    <div class="field" id="field"><button id="acorn" aria-label="acorn">🌰</button></div>
     <button class="btn green" id="gStart">▶ Start</button>
   </section>
 
@@ -135,6 +164,7 @@
 <script>
 (function(){
   var NAMES = {"🦥":"Sid","🐿️":"Scrat","🐯":"Diego","🦣":"Manny","☃️":"snowman","🌊":"flood","🌋":"volcano","🌈":"rainbow","🚀":"rocket","🚗":"car","⛵":"boat","✈️":"plane","🧊":"ice","💧":"water","🌰":"acorn","❄️":"snow","☀️":"sun"};
+  var WORDS = [["ICE","🧊"],["WATER","💧"],["ACORN","🌰"],["BOAT","⛵"],["SNOW","❄️"],["SUN","☀️"],["TIGER","🐯"],["MAMMOTH","🦣"]];
 
   function $(id){return document.getElementById(id);}
   function show(id){
@@ -160,30 +190,39 @@
       box.appendChild(d);
     }
   }
-  // a round: {pic, cls, q, word, o:[...], a:index of right option}
   function numberOptions(n,min,max){
     var nums=[n];
     while(nums.length<4){var x=rnd(min,max);if(nums.indexOf(x)===-1){nums.push(x);}}
     var o=shuffle(nums);
     return {o:o,a:o.indexOf(n)};
   }
+  function pickOthers(pool,notThese,count){
+    return shuffle(pool.filter(function(x){return notThese.indexOf(x)===-1;})).slice(0,count);
+  }
 
+  // a round: {pic, cls, q, word, o:[...], a:index of right option}
   // ----- round makers -----
   function makeQuiz(){
-    return [
+    var all=[
       {pic:"🦣", q:"Who is this?", word:true, o:["Manny","Sid","Diego","Scrat"], a:0},
       {pic:"🌰", q:"Who loves acorns?", o:["🦥","🐿️","🐯","🦣"], a:1},
       {pic:"🦥", q:"Find Sid!", o:["🦣","🐯","🦥","🐿️"], a:2},
       {pic:"🌊", q:"Who is scared of water?", o:["🐯","🦣","🦥","🐿️"], a:0},
       {pic:"🧊💧", q:"The ice melts! What comes?", o:["☃️","🌊","🌋","🌈"], a:1},
-      {pic:"🏃🦣🦥🐯", q:"How do they escape?", o:["🚀","🚗","⛵","✈️"], a:2}
+      {pic:"🏃🦣🦥🐯", q:"How do they escape?", o:["🚀","🚗","⛵","✈️"], a:2},
+      {pic:"👃", q:"Who has a long trunk?", o:["🐿️","🦣","🐯","🦥"], a:1},
+      {pic:"😺", q:"Who is a big cat?", o:["🦥","🦣","🐿️","🐯"], a:3},
+      {pic:"🐌", q:"Who is very slow?", o:["🦥","🐯","🐿️","🦣"], a:0},
+      {pic:"🌳", q:"Who has a fluffy tail?", o:["🦣","🐯","🦥","🐿️"], a:3}
     ];
+    return shuffle(all).slice(0,8).map(function(r){
+      var correct=r.o[r.a], o=shuffle(r.o);
+      return {pic:r.pic,q:r.q,word:r.word,o:o,a:o.indexOf(correct)};
+    });
   }
   function makeVocab(){
-    var items=[["ICE","🧊"],["WATER","💧"],["ACORN","🌰"],["BOAT","⛵"],["SNOW","❄️"],["SUN","☀️"],["TIGER","🐯"],["MAMMOTH","🦣"]];
-    var picks=shuffle(items).slice(0,4);
-    return picks.map(function(it){
-      var others=shuffle(items.filter(function(x){return x[0]!==it[0];})).slice(0,3).map(function(x){return x[1];});
+    return shuffle(WORDS).slice(0,4).map(function(it){
+      var others=pickOthers(WORDS.map(function(w){return w[1];}),[it[1]],3);
       var o=shuffle([it[1]].concat(others));
       return {pic:it[0], cls:'wordpic', q:"Find it!", o:o, a:o.indexOf(it[1])};
     });
@@ -215,9 +254,22 @@
     }
     return rounds;
   }
+  function makePattern(){
+    var pool=["🦣","🦥","🐯","🐿️","🧊","🌰"], rounds=[];
+    var kinds=shuffle(['ab','aab','abc','ab']);
+    kinds.forEach(function(kind){
+      var p=shuffle(pool), A=p[0], B=p[1], C=p[2], seq, answer;
+      if(kind==='ab'){seq=[A,B,A,B,A];answer=B;}
+      else if(kind==='aab'){seq=[A,A,B,A,A];answer=B;}
+      else{seq=[A,B,C,A,B];answer=C;}
+      var o=shuffle([answer].concat(pickOthers(pool,[answer],3)));
+      rounds.push({pic:seq.join(' ')+' ❓', cls:'grid', q:"What comes next?", o:o, a:o.indexOf(answer)});
+    });
+    return rounds;
+  }
 
   // ----- generic choice engine -----
-  var rounds=[], ci=0, res=[], choiceDone=null, totalRight=0, totalMax=0, gScore=0;
+  var rounds=[], ci=0, res=[], choiceDone=null, totalRight=0, totalMax=0, gScore=0, dScore=0;
   function choice(list,done){
     rounds=list;ci=0;res=[];choiceDone=done;
     totalMax+=list.length;
@@ -308,6 +360,58 @@
   }
   $('memNext').addEventListener('click',function(){next();});
 
+  // ----- spell the word -----
+  var spWords=[], spIndex=0, spPos=0;
+  function startSpell(){
+    spWords=shuffle(WORDS.filter(function(w){return w[0].length<=5;})).slice(0,3);
+    spIndex=0;
+    show('s-spell');
+    showSpell();
+  }
+  function shakeEl(el){
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+  }
+  function showSpell(){
+    var w=spWords[spIndex], word=w[0];
+    spPos=0;
+    drawDots('spDots',spWords.length,spIndex,new Array(spIndex).fill(true));
+    $('spPic').textContent=w[1];
+    $('spCheer').textContent='';
+    $('spNext').classList.add('none');
+    var slots=$('spSlots'), letters=$('spLetters');
+    slots.innerHTML='';letters.innerHTML='';
+    for(var i=0;i<word.length;i++){
+      var s=document.createElement('div');
+      s.className='slot';
+      slots.appendChild(s);
+    }
+    shuffle(word.split('')).forEach(function(ch){
+      var b=document.createElement('button');
+      b.className='letter';
+      b.textContent=ch;
+      b.addEventListener('click',function(){
+        if(b.classList.contains('used')||spPos>=word.length){return;}
+        if(ch===word.charAt(spPos)){
+          slots.children[spPos].textContent=ch;
+          b.classList.add('used');
+          spPos++;
+          if(spPos===word.length){
+            $('spCheer').textContent='🎉 '+word+'! 🎉';
+            $('spNext').classList.remove('none');
+          }
+        }else{shakeEl(b);}
+      });
+      letters.appendChild(b);
+    });
+  }
+  $('spNext').addEventListener('click',function(){
+    spIndex++;
+    if(spIndex>=spWords.length){next();}
+    else{showSpell();}
+  });
+
   // ----- number order -----
   var ordNext=1;
   function startOrder(){
@@ -330,16 +434,57 @@
             $('ordCheer').textContent='🎉 Super! 🎉';
             $('ordNext').classList.remove('none');
           }
-        }else{
-          b.classList.remove('shake');
-          void b.offsetWidth;
-          b.classList.add('shake');
-        }
+        }else{shakeEl(b);}
       });
       box.appendChild(b);
     });
   }
   $('ordNext').addEventListener('click',function(){next();});
+
+  // ----- acorns yes, water no -----
+  var dPlaying=false, dTimer=null, dSpawn=null, dLeft=15;
+  function prepDrops(){
+    show('s-drops');
+    dScore=0;dLeft=15;dPlaying=false;
+    $('dScore').textContent='0';$('dTime').textContent='15';
+    $('dField').innerHTML='';
+    $('dStart').style.display='';
+  }
+  function spawnItem(){
+    var f=$('dField'), isAcorn=Math.random()<0.6;
+    var b=document.createElement('button');
+    b.className='item';
+    b.textContent=isAcorn?'🌰':'💧';
+    b.setAttribute('aria-label',isAcorn?'acorn':'water');
+    b.style.left=Math.random()*(f.clientWidth-60)+'px';
+    b.style.top=Math.random()*(f.clientHeight-60)+'px';
+    b.addEventListener('click',function(){
+      if(!dPlaying||!b.parentNode){return;}
+      dScore = isAcorn ? dScore+1 : Math.max(0,dScore-1);
+      $('dScore').textContent=dScore;
+      f.removeChild(b);
+    });
+    f.appendChild(b);
+    setTimeout(function(){if(b.parentNode){f.removeChild(b);}},1400);
+  }
+  $('dStart').addEventListener('click',function(){
+    if(dPlaying){return;}
+    dPlaying=true;dScore=0;dLeft=15;
+    $('dScore').textContent='0';$('dTime').textContent='15';
+    $('dStart').style.display='none';
+    spawnItem();
+    dSpawn=setInterval(spawnItem,650);
+    dTimer=setInterval(function(){
+      dLeft--;
+      $('dTime').textContent=dLeft;
+      if(dLeft<=0){
+        dPlaying=false;
+        clearInterval(dTimer);clearInterval(dSpawn);
+        $('dField').innerHTML='';
+        next();
+      }
+    },1000);
+  });
 
   // ----- acorn game -----
   var timer=null, mover=null, left=20, playing=false;
@@ -389,9 +534,12 @@
     function(){choice(makeVocab(),next);},
     startMemory,
     function(){choice(makeCount(),next);},
+    function(){choice(makePattern(),next);},
     function(){choice(makeSum(),next);},
+    startSpell,
     function(){choice(makeOdd(),next);},
     startOrder,
+    prepDrops,
     prepGame
   ];
   var stepIndex=0;
@@ -400,7 +548,7 @@
     steps[stepIndex]();
   }
   $('goQuiz').addEventListener('click',function(){
-    totalRight=0;totalMax=0;stepIndex=0;
+    totalRight=0;totalMax=0;stepIndex=0;dScore=0;
     steps[0]();
   });
 
@@ -412,7 +560,7 @@
     for(var i=0;i<3;i++){s+= i<stars ? '⭐' : '☆';}
     $('eStars').textContent=s;
     $('eQuiz').textContent='🧠 '+totalRight+' / '+totalMax;
-    $('eGame').textContent='🌰 '+gScore;
+    $('eGame').textContent='🌰 '+gScore+'   🎯 '+dScore;
     $('eMsg').textContent = stars===3 ? '🐿️ Super! 🎉' : '🦣 Good try! 💪';
     show('s-end');
   }
