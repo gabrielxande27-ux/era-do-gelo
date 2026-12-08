@@ -4,67 +4,76 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Ice Age 2 Fun Quiz</title>
-<meta name="description" content="A short picture quiz and game about Ice Age 2: The Meltdown" />
+<meta name="description" content="Picture quiz, memory game and acorn games about Ice Age 2: The Meltdown" />
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%}
   body{
     font-family:"Trebuchet MS","Comic Sans MS",system-ui,sans-serif;
-    min-height:100vh;display:flex;align-items:stretch;justify-content:center;padding:10px;
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:14px;
     background:linear-gradient(180deg,#bfe9ff 0%,#e8f7ff 60%,#ffffff 100%);color:#12466b;
   }
   .card{
-    width:100%;max-width:1100px;min-height:calc(100vh - 20px);background:#fff;border:8px solid #8fd3f4;
-    border-radius:36px;padding:2vh 3vw;text-align:center;display:flex;flex-direction:column;justify-content:center;
-    box-shadow:0 18px 40px -12px rgba(18,70,107,.35);
+    width:100%;max-width:480px;background:#fff;border:5px solid #8fd3f4;border-radius:28px;
+    padding:22px 16px;text-align:center;box-shadow:0 18px 40px -12px rgba(18,70,107,.35);
   }
   .screen{display:none}
   .screen.active{display:block;animation:pop .35s ease-out}
   @keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
-  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
-  h1{font-size:clamp(3rem,9vmin,6rem);line-height:1.1;margin-bottom:1.5vh}
-  h2{font-size:clamp(2.2rem,6.5vmin,4.2rem);line-height:1.2;margin:1vh 0 2vh}
-  .huge{font-size:clamp(7rem,26vmin,16rem);line-height:1.05;margin:1vh 0;animation:bounce 1.6s ease-in-out infinite}
-  .crew{font-size:clamp(4.5rem,15vmin,9rem);letter-spacing:.1em;margin:1vh 0 4vh}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  h1{font-size:2.3rem;line-height:1.1;margin-bottom:8px}
+  h2{font-size:1.6rem;line-height:1.2;margin:4px 0 10px}
+  .huge{font-size:6rem;line-height:1.1;margin:4px 0 8px;animation:bounce 1.6s ease-in-out infinite}
+  .crew{font-size:3rem;letter-spacing:4px;margin:6px 0 18px}
   .crew span{display:inline-block;animation:bounce 1.6s ease-in-out infinite}
   .crew span:nth-child(2){animation-delay:.2s}
   .crew span:nth-child(3){animation-delay:.4s}
   .crew span:nth-child(4){animation-delay:.6s}
   .btn{
-    font-family:inherit;font-size:clamp(2.2rem,6vmin,3.6rem);font-weight:700;color:#fff;background:#1e90d6;
-    border:none;border-radius:999px;padding:.4em 1.3em;cursor:pointer;
-    box-shadow:0 8px 0 #146aa0;transition:transform .1s;
+    font-family:inherit;font-size:1.5rem;font-weight:700;color:#fff;background:#1e90d6;
+    border:none;border-radius:999px;padding:14px 36px;cursor:pointer;
+    box-shadow:0 6px 0 #146aa0;transition:transform .1s;
   }
-  .btn:active{transform:translateY(5px);box-shadow:0 3px 0 #146aa0}
-  .btn.green{background:#2fb35a;box-shadow:0 8px 0 #1f7f3f}
-  .dots{display:flex;justify-content:center;gap:14px;margin-bottom:1vh}
-  .dot{width:clamp(20px,3.5vmin,32px);height:clamp(20px,3.5vmin,32px);border-radius:50%;background:#d3ecfa}
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #146aa0}
+  .btn.green{background:#2fb35a;box-shadow:0 6px 0 #1f7f3f}
+  .dots{display:flex;justify-content:center;gap:8px;margin-bottom:6px}
+  .dot{width:14px;height:14px;border-radius:50%;background:#d3ecfa}
   .dot.now{background:#1e90d6}
   .dot.ok{background:#2fb35a}
   .dot.no{background:#e04848}
-  .opts{display:grid;grid-template-columns:1fr 1fr;gap:2vmin;margin:1vh 0 2vh}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 12px}
   .opt{
-    font-family:inherit;font-size:clamp(5rem,17vmin,10rem);line-height:1;color:#12466b;background:#eaf7ff;
-    border:6px solid #8fd3f4;border-radius:32px;padding:2vh 6px;cursor:pointer;min-height:clamp(130px,22vh,240px);
+    font-family:inherit;font-size:4rem;line-height:1;color:#12466b;background:#eaf7ff;
+    border:4px solid #8fd3f4;border-radius:22px;padding:14px 6px;cursor:pointer;min-height:104px;
   }
-  .opt.word{font-size:clamp(2.6rem,9vmin,5.5rem);font-weight:700}
+  .opt.word{font-size:1.7rem;font-weight:700}
   .opt:active{transform:scale(.96)}
   .opt.right{background:#c9f5d4;border-color:#2fb35a}
   .opt.wrong{background:#ffd6d6;border-color:#e04848}
   .opt:disabled{cursor:default}
-  .cheer{min-height:1.3em;font-size:clamp(2.6rem,8vmin,5rem);font-weight:700;margin-bottom:1.5vh}
+  .cheer{min-height:3rem;font-size:2rem;font-weight:700;margin-bottom:8px}
   .none{display:none}
+  .step{font-size:1.6rem;margin-bottom:4px}
   #field{
-    position:relative;height:52vh;border-radius:28px;overflow:hidden;margin:2vh 0;
-    background:linear-gradient(180deg,#d9f2ff,#a9defa);border:6px solid #8fd3f4;touch-action:manipulation;
+    position:relative;height:280px;border-radius:20px;overflow:hidden;margin:10px 0;
+    background:linear-gradient(180deg,#d9f2ff,#a9defa);border:4px solid #8fd3f4;touch-action:manipulation;
   }
   #acorn{
-    position:absolute;font-size:clamp(5rem,16vmin,9rem);line-height:1;border:none;background:none;cursor:pointer;
+    position:absolute;font-size:3rem;line-height:1;border:none;background:none;cursor:pointer;
     transition:left .15s,top .15s;
   }
-  .hud{display:flex;justify-content:space-between;font-weight:700;font-size:clamp(2.6rem,8vmin,5rem)}
-  .stars{font-size:clamp(4rem,13vmin,8rem);margin:1vh 0 2vh}
-  .score{font-size:clamp(3rem,9vmin,5.5rem);font-weight:700;margin-bottom:1vh}
+  .hud{display:flex;justify-content:space-between;font-weight:700;font-size:1.8rem}
+  .stars{font-size:2rem;margin:6px 0 12px}
+  .score{font-size:1.7rem;font-weight:700;margin-bottom:8px}
+  /* memory */
+  .mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+  .mcard{
+    font-family:inherit;font-size:2.6rem;line-height:1;aspect-ratio:1/1;border:4px solid #8fd3f4;
+    border-radius:18px;background:#8fd3f4;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  }
+  .mcard.up{background:#eaf7ff}
+  .mcard.done{background:#c9f5d4;border-color:#2fb35a}
+  /* counting */
+  .pile{font-size:2.2rem;line-height:1.25;min-height:140px;margin:6px 0 10px;word-break:break-all}
 </style>
 </head>
 <body>
@@ -86,6 +95,22 @@
     <button class="btn none" id="qNext">➡</button>
   </section>
 
+  <section class="screen" id="s-memory">
+    <div class="step">🃏 Match!</div>
+    <div class="mem" id="memGrid"></div>
+    <div class="cheer" id="memCheer"></div>
+    <button class="btn none" id="memNext">➡</button>
+  </section>
+
+  <section class="screen" id="s-count">
+    <div class="dots" id="cDots"></div>
+    <h2>How many? 🌰</h2>
+    <div class="pile" id="cPic"></div>
+    <div class="opts" id="cOpts"></div>
+    <div class="cheer" id="cCheer"></div>
+    <button class="btn none" id="cNext">➡</button>
+  </section>
+
   <section class="screen" id="s-game">
     <h1>🌰 Tap it!</h1>
     <div class="hud"><span>🌰 <span id="gScore">0</span></span><span>⏰ <span id="gTime">20</span></span></div>
@@ -97,6 +122,7 @@
     <div class="huge">🏆</div>
     <div class="stars" id="eStars"></div>
     <div class="score" id="eQuiz"></div>
+    <div class="score" id="eCount"></div>
     <div class="score" id="eGame"></div>
     <div class="cheer" id="eMsg"></div>
     <button class="btn" id="again">🔁 Again</button>
@@ -106,8 +132,6 @@
 
 <script>
 (function(){
-  // pic = big picture, q = very short question, o = options, a = right option index
-  // word = true shows words on the buttons, otherwise pictures only
   var QUESTIONS = [
     {pic:"🦣", q:"Who is this?", word:true, o:["Manny","Sid","Diego","Scrat"], a:0},
     {pic:"🌰", q:"Who loves acorns?", o:["🦥","🐿️","🐯","🦣"], a:1},
@@ -117,6 +141,7 @@
     {pic:"🏃🦣🦥🐯", q:"How do they escape?", o:["🚀","🚗","⛵","✈️"], a:2}
   ];
   var NAMES = {"🦥":"Sid","🐿️":"Scrat","🐯":"Diego","🦣":"Manny","☃️":"snowman","🌊":"flood","🌋":"volcano","🌈":"rainbow","🚀":"rocket","🚗":"car","⛵":"boat","✈️":"plane"};
+  var COUNT_ROUNDS = 4;
 
   function $(id){return document.getElementById(id);}
   function show(id){
@@ -129,25 +154,25 @@
     for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
     return a;
   }
-
-  var qIndex=0, qScore=0, gScore=0, results=[];
-
-  function drawDots(){
-    var box=$('qDots');
+  function drawDots(boxId,total,index,res){
+    var box=$(boxId);
     box.innerHTML='';
-    for(var i=0;i<QUESTIONS.length;i++){
+    for(var i=0;i<total;i++){
       var d=document.createElement('div');
       d.className='dot';
-      if(i<results.length){d.className+= results[i] ? ' ok' : ' no';}
-      else if(i===qIndex){d.className+=' now';}
+      if(i<res.length){d.className+= res[i] ? ' ok' : ' no';}
+      else if(i===index){d.className+=' now';}
       box.appendChild(d);
     }
   }
 
-  // ----- quiz -----
+  var qIndex=0, qScore=0, gScore=0, results=[];
+  var cIndex=0, cScore=0, cResults=[];
+
+  // ----- 1. picture quiz -----
   function showQuestion(){
     var item=QUESTIONS[qIndex];
-    drawDots();
+    drawDots('qDots',QUESTIONS.length,qIndex,results);
     $('qPic').textContent=item.pic;
     $('qText').textContent=item.q;
     $('qCheer').textContent='';
@@ -174,17 +199,110 @@
     results.push(ok);
     if(ok){qScore++;$('qCheer').textContent='🎉 Yes! 🎉';}
     else{btn.classList.add('wrong');$('qCheer').textContent='😅 Oops!';}
-    drawDots();
+    drawDots('qDots',QUESTIONS.length,qIndex,results);
     $('qNext').classList.remove('none');
   }
-  $('goQuiz').addEventListener('click',function(){qIndex=0;qScore=0;results=[];show('s-quiz');showQuestion();});
+  $('goQuiz').addEventListener('click',function(){
+    qIndex=0;qScore=0;results=[];cScore=0;cResults=[];
+    show('s-quiz');showQuestion();
+  });
   $('qNext').addEventListener('click',function(){
     qIndex++;
-    if(qIndex>=QUESTIONS.length){prepGame();show('s-game');}
+    if(qIndex>=QUESTIONS.length){startMemory();}
     else{showQuestion();}
   });
 
-  // ----- acorn game -----
+  // ----- 2. memory match -----
+  var memFirst=null, memLock=false, memPairs=0;
+  function startMemory(){
+    show('s-memory');
+    memFirst=null;memLock=false;memPairs=0;
+    $('memCheer').textContent='';
+    $('memNext').classList.add('none');
+    var box=$('memGrid');
+    box.innerHTML='';
+    var faces=shuffle(["🦣","🦥","🐯","🐿️","🦣","🦥","🐯","🐿️"]);
+    faces.forEach(function(face){
+      var b=document.createElement('button');
+      b.className='mcard';
+      b.textContent='❄️';
+      b.dataset.face=face;
+      b.setAttribute('aria-label','card');
+      b.addEventListener('click',function(){flip(b);});
+      box.appendChild(b);
+    });
+  }
+  function flip(b){
+    if(memLock||b.classList.contains('up')||b.classList.contains('done')){return;}
+    b.classList.add('up');
+    b.textContent=b.dataset.face;
+    if(!memFirst){memFirst=b;return;}
+    var a=memFirst;
+    memFirst=null;
+    if(a.dataset.face===b.dataset.face){
+      a.classList.remove('up');b.classList.remove('up');
+      a.classList.add('done');b.classList.add('done');
+      memPairs++;
+      if(memPairs===4){
+        $('memCheer').textContent='🎉 You did it! 🎉';
+        $('memNext').classList.remove('none');
+      }
+    }else{
+      memLock=true;
+      setTimeout(function(){
+        a.classList.remove('up');b.classList.remove('up');
+        a.textContent='❄️';b.textContent='❄️';
+        memLock=false;
+      },800);
+    }
+  }
+  $('memNext').addEventListener('click',function(){cIndex=0;showCount();});
+
+  // ----- 3. count the acorns -----
+  function showCount(){
+    show('s-count');
+    drawDots('cDots',COUNT_ROUNDS,cIndex,cResults);
+    var n=2+Math.floor(Math.random()*8);
+    var pile='';
+    for(var i=0;i<n;i++){pile+='🌰';}
+    $('cPic').textContent=pile;
+    $('cCheer').textContent='';
+    $('cNext').classList.add('none');
+    var nums=[n];
+    while(nums.length<4){
+      var x=1+Math.floor(Math.random()*10);
+      if(nums.indexOf(x)===-1){nums.push(x);}
+    }
+    var box=$('cOpts');
+    box.innerHTML='';
+    shuffle(nums).forEach(function(v){
+      var b=document.createElement('button');
+      b.className='opt word';
+      b.textContent=v;
+      b.dataset.correct = v===n ? '1':'0';
+      b.addEventListener('click',function(){countAnswer(b,v===n);});
+      box.appendChild(b);
+    });
+  }
+  function countAnswer(btn,ok){
+    var all=document.querySelectorAll('#cOpts .opt');
+    for(var i=0;i<all.length;i++){
+      all[i].disabled=true;
+      if(all[i].dataset.correct==='1'){all[i].classList.add('right');}
+    }
+    cResults.push(ok);
+    if(ok){cScore++;$('cCheer').textContent='🎉 Yes! 🎉';}
+    else{btn.classList.add('wrong');$('cCheer').textContent='😅 Oops!';}
+    drawDots('cDots',COUNT_ROUNDS,cIndex,cResults);
+    $('cNext').classList.remove('none');
+  }
+  $('cNext').addEventListener('click',function(){
+    cIndex++;
+    if(cIndex>=COUNT_ROUNDS){prepGame();show('s-game');}
+    else{showCount();}
+  });
+
+  // ----- 4. acorn game -----
   var timer=null, mover=null, left=20, playing=false;
   function prepGame(){
     gScore=0;left=20;playing=false;
@@ -194,8 +312,8 @@
   }
   function moveAcorn(){
     var f=$('field'), a=$('acorn');
-    var x=Math.random()*(f.clientWidth-a.offsetWidth);
-    var y=Math.random()*(f.clientHeight-a.offsetHeight);
+    var x=Math.random()*(f.clientWidth-64);
+    var y=Math.random()*(f.clientHeight-64);
     a.style.left=x+'px';a.style.top=y+'px';
   }
   function endGame(){
@@ -227,11 +345,13 @@
 
   // ----- end -----
   function finish(){
-    var stars = qScore>=5 ? 3 : (qScore>=3 ? 2 : 1);
+    var total=qScore+cScore, max=QUESTIONS.length+COUNT_ROUNDS;
+    var stars = total>=max-2 ? 3 : (total>=Math.round(max/2) ? 2 : 1);
     var s='';
     for(var i=0;i<3;i++){s+= i<stars ? '⭐' : '☆';}
     $('eStars').textContent=s;
     $('eQuiz').textContent='🧠 '+qScore+' / '+QUESTIONS.length;
+    $('eCount').textContent='🔢 '+cScore+' / '+COUNT_ROUNDS;
     $('eGame').textContent='🌰 '+gScore;
     $('eMsg').textContent = stars===3 ? '🐿️ Super! 🎉' : '🦣 Good try! 💪';
     show('s-end');
