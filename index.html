@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Ice Age 2 Fun Quiz</title>
-<meta name="description" content="Picture quiz, memory game and acorn games about Ice Age 2: The Meltdown" />
+<meta name="description" content="Picture quiz, words, memory, numbers and acorn games about Ice Age 2: The Meltdown" />
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   body{
@@ -20,9 +20,13 @@
   .screen.active{display:block;animation:pop .35s ease-out}
   @keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
   @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
   h1{font-size:2.3rem;line-height:1.1;margin-bottom:8px}
   h2{font-size:1.6rem;line-height:1.2;margin:4px 0 10px}
   .huge{font-size:6rem;line-height:1.1;margin:4px 0 8px;animation:bounce 1.6s ease-in-out infinite}
+  .huge.pile{font-size:2.2rem;line-height:1.25;animation:none;min-height:130px;word-break:break-all;margin:4px 0 8px}
+  .huge.wordpic{font-size:3.4rem;font-weight:700;letter-spacing:3px;color:#1e90d6;animation:none;min-height:130px;display:flex;align-items:center;justify-content:center}
+  .huge.grid{font-size:2.4rem;line-height:1.35;white-space:pre-line;animation:none;margin:4px 0 8px}
   .crew{font-size:3rem;letter-spacing:4px;margin:6px 0 18px}
   .crew span{display:inline-block;animation:bounce 1.6s ease-in-out infinite}
   .crew span:nth-child(2){animation-delay:.2s}
@@ -35,7 +39,7 @@
   }
   .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #146aa0}
   .btn.green{background:#2fb35a;box-shadow:0 6px 0 #1f7f3f}
-  .dots{display:flex;justify-content:center;gap:8px;margin-bottom:6px}
+  .dots{display:flex;justify-content:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
   .dot{width:14px;height:14px;border-radius:50%;background:#d3ecfa}
   .dot.now{background:#1e90d6}
   .dot.ok{background:#2fb35a}
@@ -64,16 +68,17 @@
   .hud{display:flex;justify-content:space-between;font-weight:700;font-size:1.8rem}
   .stars{font-size:2rem;margin:6px 0 12px}
   .score{font-size:1.7rem;font-weight:700;margin-bottom:8px}
-  /* memory */
   .mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+  .mem.three{grid-template-columns:repeat(3,1fr)}
   .mcard{
     font-family:inherit;font-size:2.6rem;line-height:1;aspect-ratio:1/1;border:4px solid #8fd3f4;
     border-radius:18px;background:#8fd3f4;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;
   }
   .mcard.up{background:#eaf7ff}
-  .mcard.done{background:#c9f5d4;border-color:#2fb35a}
-  /* counting */
-  .pile{font-size:2.2rem;line-height:1.25;min-height:140px;margin:6px 0 10px;word-break:break-all}
+  .mcard.done{background:#c9f5d4;border-color:#2fb35a;color:#12466b}
+  .mcard.num{background:#eaf7ff;color:#12466b;font-weight:700;font-size:3rem}
+  .mcard.num.done{background:#c9f5d4}
+  .mcard.shake{animation:shake .3s}
 </style>
 </head>
 <body>
@@ -102,13 +107,11 @@
     <button class="btn none" id="memNext">➡</button>
   </section>
 
-  <section class="screen" id="s-count">
-    <div class="dots" id="cDots"></div>
-    <h2>How many? 🌰</h2>
-    <div class="pile" id="cPic"></div>
-    <div class="opts" id="cOpts"></div>
-    <div class="cheer" id="cCheer"></div>
-    <button class="btn none" id="cNext">➡</button>
+  <section class="screen" id="s-order">
+    <div class="step">🔢 Tap 1 2 3 4 5 6</div>
+    <div class="mem three" id="ordGrid"></div>
+    <div class="cheer" id="ordCheer"></div>
+    <button class="btn none" id="ordNext">➡</button>
   </section>
 
   <section class="screen" id="s-game">
@@ -122,7 +125,6 @@
     <div class="huge">🏆</div>
     <div class="stars" id="eStars"></div>
     <div class="score" id="eQuiz"></div>
-    <div class="score" id="eCount"></div>
     <div class="score" id="eGame"></div>
     <div class="cheer" id="eMsg"></div>
     <button class="btn" id="again">🔁 Again</button>
@@ -132,16 +134,7 @@
 
 <script>
 (function(){
-  var QUESTIONS = [
-    {pic:"🦣", q:"Who is this?", word:true, o:["Manny","Sid","Diego","Scrat"], a:0},
-    {pic:"🌰", q:"Who loves acorns?", o:["🦥","🐿️","🐯","🦣"], a:1},
-    {pic:"🦥", q:"Find Sid!", o:["🦣","🐯","🦥","🐿️"], a:2},
-    {pic:"🌊", q:"Who is scared of water?", o:["🐯","🦣","🦥","🐿️"], a:0},
-    {pic:"🧊💧", q:"The ice melts! What comes?", o:["☃️","🌊","🌋","🌈"], a:1},
-    {pic:"🏃🦣🦥🐯", q:"How do they escape?", o:["🚀","🚗","⛵","✈️"], a:2}
-  ];
-  var NAMES = {"🦥":"Sid","🐿️":"Scrat","🐯":"Diego","🦣":"Manny","☃️":"snowman","🌊":"flood","🌋":"volcano","🌈":"rainbow","🚀":"rocket","🚗":"car","⛵":"boat","✈️":"plane"};
-  var COUNT_ROUNDS = 4;
+  var NAMES = {"🦥":"Sid","🐿️":"Scrat","🐯":"Diego","🦣":"Manny","☃️":"snowman","🌊":"flood","🌋":"volcano","🌈":"rainbow","🚀":"rocket","🚗":"car","⛵":"boat","✈️":"plane","🧊":"ice","💧":"water","🌰":"acorn","❄️":"snow","☀️":"sun"};
 
   function $(id){return document.getElementById(id);}
   function show(id){
@@ -154,6 +147,8 @@
     for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
     return a;
   }
+  function rnd(min,max){return min+Math.floor(Math.random()*(max-min+1));}
+  function rep(s,n){var r='';for(var i=0;i<n;i++){r+=s;}return r;}
   function drawDots(boxId,total,index,res){
     var box=$(boxId);
     box.innerHTML='';
@@ -165,28 +160,88 @@
       box.appendChild(d);
     }
   }
+  // a round: {pic, cls, q, word, o:[...], a:index of right option}
+  function numberOptions(n,min,max){
+    var nums=[n];
+    while(nums.length<4){var x=rnd(min,max);if(nums.indexOf(x)===-1){nums.push(x);}}
+    var o=shuffle(nums);
+    return {o:o,a:o.indexOf(n)};
+  }
 
-  var qIndex=0, qScore=0, gScore=0, results=[];
-  var cIndex=0, cScore=0, cResults=[];
+  // ----- round makers -----
+  function makeQuiz(){
+    return [
+      {pic:"🦣", q:"Who is this?", word:true, o:["Manny","Sid","Diego","Scrat"], a:0},
+      {pic:"🌰", q:"Who loves acorns?", o:["🦥","🐿️","🐯","🦣"], a:1},
+      {pic:"🦥", q:"Find Sid!", o:["🦣","🐯","🦥","🐿️"], a:2},
+      {pic:"🌊", q:"Who is scared of water?", o:["🐯","🦣","🦥","🐿️"], a:0},
+      {pic:"🧊💧", q:"The ice melts! What comes?", o:["☃️","🌊","🌋","🌈"], a:1},
+      {pic:"🏃🦣🦥🐯", q:"How do they escape?", o:["🚀","🚗","⛵","✈️"], a:2}
+    ];
+  }
+  function makeVocab(){
+    var items=[["ICE","🧊"],["WATER","💧"],["ACORN","🌰"],["BOAT","⛵"],["SNOW","❄️"],["SUN","☀️"],["TIGER","🐯"],["MAMMOTH","🦣"]];
+    var picks=shuffle(items).slice(0,4);
+    return picks.map(function(it){
+      var others=shuffle(items.filter(function(x){return x[0]!==it[0];})).slice(0,3).map(function(x){return x[1];});
+      var o=shuffle([it[1]].concat(others));
+      return {pic:it[0], cls:'wordpic', q:"Find it!", o:o, a:o.indexOf(it[1])};
+    });
+  }
+  function makeCount(){
+    var rounds=[];
+    for(var i=0;i<4;i++){
+      var n=rnd(2,9), opt=numberOptions(n,1,10);
+      rounds.push({pic:rep('🌰',n), cls:'pile', q:"How many?", word:true, o:opt.o, a:opt.a});
+    }
+    return rounds;
+  }
+  function makeSum(){
+    var rounds=[];
+    for(var i=0;i<4;i++){
+      var a=rnd(1,5), b=rnd(1,5), opt=numberOptions(a+b,2,10);
+      rounds.push({pic:rep('🌰',a)+' + '+rep('🌰',b), cls:'pile', q:"How many in all?", word:true, o:opt.o, a:opt.a});
+    }
+    return rounds;
+  }
+  function makeOdd(){
+    var pool=["🦣","🦥","🐯","🐿️","🧊","🌰"], rounds=[];
+    for(var i=0;i<4;i++){
+      var p=shuffle(pool), common=p[0], odd=p[1], pos=rnd(0,7), cells=[];
+      for(var k=0;k<8;k++){cells.push(k===pos?odd:common);}
+      var pic=cells.slice(0,4).join('')+'\n'+cells.slice(4).join('');
+      var o=shuffle([common,odd,p[2],p[3]]);
+      rounds.push({pic:pic, cls:'grid', q:"Which is different?", o:o, a:o.indexOf(odd)});
+    }
+    return rounds;
+  }
 
-  // ----- 1. picture quiz -----
-  function showQuestion(){
-    var item=QUESTIONS[qIndex];
-    drawDots('qDots',QUESTIONS.length,qIndex,results);
-    $('qPic').textContent=item.pic;
+  // ----- generic choice engine -----
+  var rounds=[], ci=0, res=[], choiceDone=null, totalRight=0, totalMax=0, gScore=0;
+  function choice(list,done){
+    rounds=list;ci=0;res=[];choiceDone=done;
+    totalMax+=list.length;
+    show('s-quiz');
+    showRound();
+  }
+  function showRound(){
+    var item=rounds[ci];
+    drawDots('qDots',rounds.length,ci,res);
+    var pic=$('qPic');
+    pic.className='huge'+(item.cls?' '+item.cls:'');
+    pic.textContent=item.pic;
     $('qText').textContent=item.q;
     $('qCheer').textContent='';
     $('qNext').classList.add('none');
     var box=$('qOpts');
     box.innerHTML='';
-    var order=shuffle(item.o.map(function(text,i){return {text:text,i:i};}));
-    order.forEach(function(opt){
+    item.o.forEach(function(text,i){
       var b=document.createElement('button');
       b.className='opt'+(item.word?' word':'');
-      b.textContent=opt.text;
-      b.setAttribute('aria-label', NAMES[opt.text] || opt.text);
-      b.dataset.correct = opt.i===item.a ? '1':'0';
-      b.addEventListener('click',function(){answer(b,opt.i===item.a);});
+      b.textContent=text;
+      b.setAttribute('aria-label', NAMES[text] || String(text));
+      b.dataset.correct = i===item.a ? '1':'0';
+      b.addEventListener('click',function(){answer(b,i===item.a);});
       box.appendChild(b);
     });
   }
@@ -196,23 +251,19 @@
       all[i].disabled=true;
       if(all[i].dataset.correct==='1'){all[i].classList.add('right');}
     }
-    results.push(ok);
-    if(ok){qScore++;$('qCheer').textContent='🎉 Yes! 🎉';}
+    res.push(ok);
+    if(ok){totalRight++;$('qCheer').textContent='🎉 Yes! 🎉';}
     else{btn.classList.add('wrong');$('qCheer').textContent='😅 Oops!';}
-    drawDots('qDots',QUESTIONS.length,qIndex,results);
+    drawDots('qDots',rounds.length,ci,res);
     $('qNext').classList.remove('none');
   }
-  $('goQuiz').addEventListener('click',function(){
-    qIndex=0;qScore=0;results=[];cScore=0;cResults=[];
-    show('s-quiz');showQuestion();
-  });
   $('qNext').addEventListener('click',function(){
-    qIndex++;
-    if(qIndex>=QUESTIONS.length){startMemory();}
-    else{showQuestion();}
+    ci++;
+    if(ci>=rounds.length){choiceDone();}
+    else{showRound();}
   });
 
-  // ----- 2. memory match -----
+  // ----- memory match -----
   var memFirst=null, memLock=false, memPairs=0;
   function startMemory(){
     show('s-memory');
@@ -221,8 +272,7 @@
     $('memNext').classList.add('none');
     var box=$('memGrid');
     box.innerHTML='';
-    var faces=shuffle(["🦣","🦥","🐯","🐿️","🦣","🦥","🐯","🐿️"]);
-    faces.forEach(function(face){
+    shuffle(["🦣","🦥","🐯","🐿️","🦣","🦥","🐯","🐿️"]).forEach(function(face){
       var b=document.createElement('button');
       b.className='mcard';
       b.textContent='❄️';
@@ -256,55 +306,45 @@
       },800);
     }
   }
-  $('memNext').addEventListener('click',function(){cIndex=0;showCount();});
+  $('memNext').addEventListener('click',function(){next();});
 
-  // ----- 3. count the acorns -----
-  function showCount(){
-    show('s-count');
-    drawDots('cDots',COUNT_ROUNDS,cIndex,cResults);
-    var n=2+Math.floor(Math.random()*8);
-    var pile='';
-    for(var i=0;i<n;i++){pile+='🌰';}
-    $('cPic').textContent=pile;
-    $('cCheer').textContent='';
-    $('cNext').classList.add('none');
-    var nums=[n];
-    while(nums.length<4){
-      var x=1+Math.floor(Math.random()*10);
-      if(nums.indexOf(x)===-1){nums.push(x);}
-    }
-    var box=$('cOpts');
+  // ----- number order -----
+  var ordNext=1;
+  function startOrder(){
+    show('s-order');
+    ordNext=1;
+    $('ordCheer').textContent='';
+    $('ordNext').classList.add('none');
+    var box=$('ordGrid');
     box.innerHTML='';
-    shuffle(nums).forEach(function(v){
+    shuffle([1,2,3,4,5,6]).forEach(function(n){
       var b=document.createElement('button');
-      b.className='opt word';
-      b.textContent=v;
-      b.dataset.correct = v===n ? '1':'0';
-      b.addEventListener('click',function(){countAnswer(b,v===n);});
+      b.className='mcard num';
+      b.textContent=n;
+      b.addEventListener('click',function(){
+        if(b.classList.contains('done')){return;}
+        if(n===ordNext){
+          b.classList.add('done');
+          ordNext++;
+          if(ordNext>6){
+            $('ordCheer').textContent='🎉 Super! 🎉';
+            $('ordNext').classList.remove('none');
+          }
+        }else{
+          b.classList.remove('shake');
+          void b.offsetWidth;
+          b.classList.add('shake');
+        }
+      });
       box.appendChild(b);
     });
   }
-  function countAnswer(btn,ok){
-    var all=document.querySelectorAll('#cOpts .opt');
-    for(var i=0;i<all.length;i++){
-      all[i].disabled=true;
-      if(all[i].dataset.correct==='1'){all[i].classList.add('right');}
-    }
-    cResults.push(ok);
-    if(ok){cScore++;$('cCheer').textContent='🎉 Yes! 🎉';}
-    else{btn.classList.add('wrong');$('cCheer').textContent='😅 Oops!';}
-    drawDots('cDots',COUNT_ROUNDS,cIndex,cResults);
-    $('cNext').classList.remove('none');
-  }
-  $('cNext').addEventListener('click',function(){
-    cIndex++;
-    if(cIndex>=COUNT_ROUNDS){prepGame();show('s-game');}
-    else{showCount();}
-  });
+  $('ordNext').addEventListener('click',function(){next();});
 
-  // ----- 4. acorn game -----
+  // ----- acorn game -----
   var timer=null, mover=null, left=20, playing=false;
   function prepGame(){
+    show('s-game');
     gScore=0;left=20;playing=false;
     $('gScore').textContent='0';$('gTime').textContent='20';
     $('acorn').style.display='none';
@@ -343,15 +383,35 @@
     moveAcorn();
   });
 
+  // ----- order of the activities -----
+  var steps=[
+    function(){choice(makeQuiz(),next);},
+    function(){choice(makeVocab(),next);},
+    startMemory,
+    function(){choice(makeCount(),next);},
+    function(){choice(makeSum(),next);},
+    function(){choice(makeOdd(),next);},
+    startOrder,
+    prepGame
+  ];
+  var stepIndex=0;
+  function next(){
+    stepIndex++;
+    steps[stepIndex]();
+  }
+  $('goQuiz').addEventListener('click',function(){
+    totalRight=0;totalMax=0;stepIndex=0;
+    steps[0]();
+  });
+
   // ----- end -----
   function finish(){
-    var total=qScore+cScore, max=QUESTIONS.length+COUNT_ROUNDS;
-    var stars = total>=max-2 ? 3 : (total>=Math.round(max/2) ? 2 : 1);
+    var ratio=totalMax ? totalRight/totalMax : 0;
+    var stars = ratio>=0.85 ? 3 : (ratio>=0.5 ? 2 : 1);
     var s='';
     for(var i=0;i<3;i++){s+= i<stars ? '⭐' : '☆';}
     $('eStars').textContent=s;
-    $('eQuiz').textContent='🧠 '+qScore+' / '+QUESTIONS.length;
-    $('eCount').textContent='🔢 '+cScore+' / '+COUNT_ROUNDS;
+    $('eQuiz').textContent='🧠 '+totalRight+' / '+totalMax;
     $('eGame').textContent='🌰 '+gScore;
     $('eMsg').textContent = stars===3 ? '🐿️ Super! 🎉' : '🦣 Good try! 💪';
     show('s-end');
